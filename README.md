@@ -8,6 +8,7 @@
 
 - 🔍 **Interactive Selection**: Profile → Region → Instance with fuzzy finding (fzf)
 - 📊 **Instance Overview**: View all your EC2 instances at a glance
+- 📜 **Log Viewing**: View EC2 console logs with "l" keybinding (k9s-inspired)
 - 🔌 **SSM Connect**: Quick access via AWS Systems Manager Session Manager
 - 🔑 **SSH Support**: Traditional SSH connections with configurable keys
 - 📋 **Instance Details**: Full JSON view of instance metadata
@@ -77,6 +78,7 @@ Flow:
 1. Select AWS profile (from `~/.aws/config`)
 2. Select AWS region
 3. Browse EC2 instances with live preview
+   - Press `l` to view logs for any instance
 4. Choose an action:
    - 📋 View Details (JSON)
    - 🔌 Connect via SSM Session Manager
@@ -106,11 +108,17 @@ e2s --version
 ## 🎮 Keybindings
 
 **During instance selection:**
+- `l` - View logs (opens log source menu)
 - `↑/↓` or `j/k` - Navigate list
 - `Enter` - Select instance
 - `Ctrl-C` or `Esc` - Cancel
 - `Ctrl-P/N` - Previous/Next (fzf default)
 - `/` - Search/filter
+
+**Log viewing:**
+- Select log source (currently: Console Output)
+- `q` or `Esc` - Return to instance list
+- If no logs available, press `Esc` to return
 
 **Action menu:**
 - `↑/↓` or `j/k` - Navigate actions
