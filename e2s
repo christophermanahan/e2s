@@ -198,10 +198,27 @@ select_instance() {
   local selected
   selected=$(echo "$instances" | \
     fzf --height=90% --reverse --border \
-        --header="Profile: $AWS_PROFILE | Region: $AWS_REGION | ↑/↓: navigate | Enter: select | Esc: exit" \
+        --header="Profile: $AWS_PROFILE | Region: $AWS_REGION | l: logs | ↑/↓: navigate | Enter: select | ESC: exit" \
         --preview="aws ec2 describe-instances --region $AWS_REGION --instance-ids {1} --output json 2>/dev/null | jq '.'" \
         --preview-window=right:60%:wrap \
-        --header-lines=0)
+        --header-lines=0 \
+        --bind "l:execute(
+          log_source=\$(echo 'Console Output' | fzf --height=10 --reverse --border --prompt='Select log source: ' --header='↑/↓: navigate | Enter: select | ESC: return' --preview-window=hidden < /dev/tty);
+          if [ -n \"\$log_source\" ]; then
+            case \"\$log_source\" in
+              *'Console Output'*)
+                output=\$(aws ec2 get-console-output --region $AWS_REGION --instance-ids {1} --output text 2>&1);
+                if [[ \"\$output\" =~ 'not available' ]] || [ -z \"\$output\" ] || [[ \"\$output\" =~ 'null' ]]; then
+                  echo 'No logs available' | fzf --height=5 --reverse --border --prompt='Press ESC to return: ' --header='ESC: return to instance list' --disabled --bind 'esc:abort' --preview-window=hidden < /dev/tty > /dev/tty;
+                else
+                  printf '\n${BLUE}Viewing console logs (press q or ESC to exit)...${NC}\n\n' > /dev/tty;
+                  sleep 1;
+                  echo \"\$output\" | less -R +G < /dev/tty > /dev/tty;
+                fi
+                ;;
+            esac
+          fi
+        )")
 
   if [ -z "$selected" ]; then
     echo -e "${YELLOW}No instance selected${NC}"
